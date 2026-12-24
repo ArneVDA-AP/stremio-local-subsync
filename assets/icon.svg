@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="SubSync">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#352B66"/><stop offset="1" stop-color="#17122F"/></linearGradient>
+<linearGradient id="now" gradientUnits="userSpaceOnUse" x1="73" y1="0" x2="283" y2="0"><stop offset="0" stop-color="#FFD27A"/><stop offset="1" stop-color="#FF7657"/></linearGradient>
+</defs>
+<rect width="512" height="512" rx="116" fill="url(#bg)"/>
+<rect x="73" y="70" width="54" height="272" rx="27" fill="url(#now)"/>
+<rect x="151" y="95" width="54" height="222" rx="27" fill="url(#now)"/>
+<rect x="229" y="122" width="54" height="168" rx="27" fill="url(#now)"/>
+<rect x="307" y="150" width="54" height="112" rx="27" fill="#8A7FD0"/>
+<rect x="385" y="179" width="54" height="54" rx="27" fill="#8A7FD0"/>
+<rect x="73" y="384" width="210" height="54" rx="27" fill="url(#now)"/>
+<rect x="307" y="384" width="132" height="54" rx="27" fill="#8A7FD0"/>
+</svg>

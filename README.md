@@ -1,3 +1,5 @@
+<img src="assets/icon.svg" width="120" align="right" alt="">
+
 # SubSync for Stremio (Windows)
 
 A small local addon that puts Stremio subtitles in sync with the video that you play. It takes the subtitles from your
