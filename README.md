@@ -5,6 +5,10 @@
 A small local addon that puts Stremio subtitles in sync with the video that you play. It takes the subtitles from your
 other subtitle addons, compares them with the video, and moves each one to the right time.
 
+![Three rows on one time line: people talk, the downloaded subtitle comes 12.8 s late, and after SubSync each line is in sync](assets/how-it-works.svg)
+
+The 12.8 s delay is from a real subtitle for the film Charade. The moments of speech are an example.
+
 It runs on your own PC. It needs no account and no API key, and it works with direct links as well as torrents.
 
 This is a personal project, shared as it is. It is not made or endorsed by Stremio. It only changes the timing of

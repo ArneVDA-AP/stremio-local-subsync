@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" role="img" aria-label="People talk at certain moments. The downloaded subtitle shows its lines 12.8 seconds late. SubSync moves every line 12.8 seconds earlier, so the lines appear when people talk.">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#352B66"/><stop offset="1" stop-color="#17122F"/></linearGradient>
+<linearGradient id="now" gradientUnits="userSpaceOnUse" x1="304" y1="0" x2="949" y2="0"><stop offset="0" stop-color="#FFD27A"/><stop offset="1" stop-color="#FF7657"/></linearGradient>
+</defs>
+<style>text{font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;font-size:24px;fill:#F1EEFF}.s{font-size:21px;fill:#BDB4EC}</style>
+<rect width="1200" height="470" rx="28" fill="url(#bg)"/>
+<rect x="304" y="44" width="60" height="382" rx="8" fill="#FFFFFF" opacity=".055"/>
+<rect x="394" y="44" width="45" height="382" rx="8" fill="#FFFFFF" opacity=".055"/>
+<rect x="529" y="44" width="75" height="382" rx="8" fill="#FFFFFF" opacity=".055"/>
+<rect x="649" y="44" width="30" height="382" rx="8" fill="#FFFFFF" opacity=".055"/>
+<rect x="769" y="44" width="90" height="382" rx="8" fill="#FFFFFF" opacity=".055"/>
+<rect x="904" y="44" width="45" height="382" rx="8" fill="#FFFFFF" opacity=".055"/>
+<text x="44" y="89">People talk</text><text class="s" x="44" y="117">sound of the video</text>
+<text x="44" y="207">Subtitle before</text><text class="s" x="44" y="235">12.8 s late</text>
+<text x="44" y="379">Subtitle after</text><text class="s" x="44" y="407">in sync</text>
+<rect x="304.0" y="73.2" width="10.5" height="37.6" rx="5.2" fill="#A99BFF"/>
+<rect x="320.5" y="58.8" width="10.5" height="66.3" rx="5.2" fill="#A99BFF"/>
+<rect x="337.0" y="67.7" width="10.5" height="48.6" rx="5.2" fill="#A99BFF"/>
+<rect x="353.5" y="73.5" width="10.5" height="37.1" rx="5.2" fill="#A99BFF"/>
+<rect x="394.0" y="63.0" width="11.0" height="57.9" rx="5.5" fill="#A99BFF"/>
+<rect x="411.0" y="67.0" width="11.0" height="50.1" rx="5.5" fill="#A99BFF"/>
+<rect x="428.0" y="73.2" width="11.0" height="37.5" rx="5.5" fill="#A99BFF"/>
+<rect x="529.0" y="65.0" width="10.2" height="54.1" rx="5.1" fill="#A99BFF"/>
+<rect x="545.2" y="67.8" width="10.2" height="48.4" rx="5.1" fill="#A99BFF"/>
+<rect x="561.4" y="71.6" width="10.2" height="40.8" rx="5.1" fill="#A99BFF"/>
+<rect x="577.6" y="60.1" width="10.2" height="63.8" rx="5.1" fill="#A99BFF"/>
+<rect x="593.8" y="70.6" width="10.2" height="42.8" rx="5.1" fill="#A99BFF"/>
+<rect x="649.0" y="73.0" width="12.0" height="38.0" rx="6.0" fill="#A99BFF"/>
+<rect x="667.0" y="61.1" width="12.0" height="61.7" rx="6.0" fill="#A99BFF"/>
+<rect x="769.0" y="70.7" width="10.0" height="42.5" rx="5.0" fill="#A99BFF"/>
+<rect x="785.0" y="73.3" width="10.0" height="37.4" rx="5.0" fill="#A99BFF"/>
+<rect x="801.0" y="58.7" width="10.0" height="66.7" rx="5.0" fill="#A99BFF"/>
+<rect x="817.0" y="66.0" width="10.0" height="51.9" rx="5.0" fill="#A99BFF"/>
+<rect x="833.0" y="73.6" width="10.0" height="36.8" rx="5.0" fill="#A99BFF"/>
+<rect x="849.0" y="65.6" width="10.0" height="52.8" rx="5.0" fill="#A99BFF"/>
+<rect x="904.0" y="68.8" width="11.0" height="46.4" rx="5.5" fill="#A99BFF"/>
+<rect x="921.0" y="73.0" width="11.0" height="38.0" rx="5.5" fill="#A99BFF"/>
+<rect x="938.0" y="63.3" width="11.0" height="57.4" rx="5.5" fill="#A99BFF"/>
+<rect x="496" y="194" width="60" height="32" rx="10" fill="#756BA8"/>
+<rect x="586" y="194" width="45" height="32" rx="10" fill="#756BA8"/>
+<rect x="721" y="194" width="75" height="32" rx="10" fill="#756BA8"/>
+<rect x="841" y="194" width="30" height="32" rx="10" fill="#756BA8"/>
+<rect x="961" y="194" width="90" height="32" rx="10" fill="#756BA8"/>
+<rect x="1096" y="194" width="45" height="32" rx="10" fill="#756BA8"/>
+<rect x="304" y="366" width="60" height="32" rx="10" fill="url(#now)"/>
+<rect x="394" y="366" width="45" height="32" rx="10" fill="url(#now)"/>
+<rect x="529" y="366" width="75" height="32" rx="10" fill="url(#now)"/>
+<rect x="649" y="366" width="30" height="32" rx="10" fill="url(#now)"/>
+<rect x="769" y="366" width="90" height="32" rx="10" fill="url(#now)"/>
+<rect x="904" y="366" width="45" height="32" rx="10" fill="url(#now)"/>
+<path d="M496 238V296H312" fill="none" stroke="#FFD27A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M324 285L311 296l13 11" fill="none" stroke="#FFD27A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="516" y="304">SubSync moves every line 12.8 s earlier</text>
+</svg>
