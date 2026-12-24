@@ -16,7 +16,7 @@ subtitles and does not provide any video.
 
 ## Install
 
-1. Get `SubSync.zip`, or build it with `python package/build.py`, and unpack it to a folder that you will keep.
+1. Get `SubSync.zip` from the [latest release](https://github.com/ArneVDA-AP/stremio-local-subsync/releases/latest), or build it with `python package/build.py`, and unpack it to a folder that you will keep.
 2. Run `setup.cmd`. It downloads Python and the packages into that folder, adds a shortcut to your Startup folder and
    starts SubSync.
 3. In Stremio, open **Addons**, choose **Add addon** and paste `http://127.0.0.1:11490/manifest.json`.
