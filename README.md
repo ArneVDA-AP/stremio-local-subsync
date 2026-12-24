@@ -1,4 +1,4 @@
-<img src="assets/icon.svg" width="120" align="right" alt="">
+<img src="assets/icon.svg" width="120" alt="">
 
 # SubSync for Stremio (Windows)
 
