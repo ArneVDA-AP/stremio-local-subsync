@@ -1,0 +1,20 @@
+[project]
+name = "stremio-subsync"
+version = "1.2.0"
+license = "MIT"
+readme = "README.md"
+description = "Local Stremio addon that aligns any subtitle to the video that plays"
+requires-python = ">=3.12"
+dependencies = ["numpy>=2", "onnxruntime>=1.20", "silero-vad>=6", "pysubs2>=1.8", "charset-normalizer>=3"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
+# Only the model file of silero-vad is used, not its torch code.
+override-dependencies = ["torch; sys_platform == 'never'", "torchaudio; sys_platform == 'never'"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

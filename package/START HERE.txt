@@ -1,0 +1,42 @@
+SubSync: puts Stremio subtitles in sync
+
+You need: a Windows PC with the Stremio desktop app. It does not work for a TV, a phone or Stremio in a web browser.
+
+
+INSTALL
+
+1. Unpack the whole zip to a folder that you will keep, for example Documents\SubSync. Do not start it from inside the zip.
+2. Double-click setup.cmd. If Windows shows "Windows protected your PC", choose More info, then Run anyway.
+   Setup downloads Python and some packages into this folder. Wait for the line "SubSync ... runs".
+3. In Stremio, open Addons, choose Add addon and paste this address:
+   http://127.0.0.1:11490/manifest.json
+4. Play an episode that had the problem. In the subtitle menu, choose your language, then a variant with the name SubSync.
+
+Stremio picks another subtitle addon first by itself, so check the name in the menu.
+For some files SubSync has to listen to the sound first. Then its subtitles appear up to a minute after the start.
+
+
+UPDATE
+
+1. Unpack the new zip to any folder.
+2. Double-click setup.cmd in it. It finds your SubSync, updates it and starts it again. Your own files stay.
+3. Wait for the line "SubSync ... runs". Then you can delete the folder of the new zip.
+You do not have to change anything in Stremio.
+
+
+REPORT A PROBLEM
+
+For each episode: its name, the version on the page http://127.0.0.1:11490, whether the subtitle was in sync, and about how many seconds it was off.
+Send the file data\subsync.log too. It lists which episodes you played, by IMDb number, and what SubSync did. It holds no
+links to your streams. If you post it in public, everyone can see those episodes.
+The page http://127.0.0.1:11490 shows the same list.
+
+
+REMOVE
+
+1. Double-click uninstall.cmd.
+2. In Stremio, remove SubSync under Addons.
+3. Delete this folder.
+
+Changes to your PC: this folder and one shortcut in your Startup folder. SubSync only reads what Stremio plays. It sends
+nothing to anyone, except the normal requests to your subtitle addons and your video source.
