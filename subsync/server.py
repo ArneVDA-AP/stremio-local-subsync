@@ -4,10 +4,13 @@ from __future__ import annotations
 import argparse
 import hashlib
 import html
+import http.client
 import json
 import logging
+import re
 import threading
 import time
+import traceback
 import urllib.parse
 import urllib.request
 from collections import Counter, OrderedDict
@@ -19,7 +22,7 @@ from pathlib import Path
 from . import stremio
 from .align import Fit, apply
 from .engine import Video
-from .subtitles import EXTENSIONS, parse, to_srt
+from .subtitles import EXTENSIONS, MAX_BYTES, Cue, parse, to_srt
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = {
@@ -37,7 +40,13 @@ HOLD_SLOW = 25      # after this many seconds a first good fit is enough
 SYNC_AHEAD = 2      # subtitles in the user's language that are synced before the list appears
 PER_LANGUAGE = 3    # subtitles per language in the list, the first ones that the addons give
 KEEP_DAYS = 60
+MAX_PATH = 4000      # characters in a request
+STREMIO_PAGE = re.compile(r"https://([a-z0-9-]+\.)*(stremio\.com|strem\.io)")  # where the app is loaded from
 log = logging.getLogger("subsync")
+
+
+class FetchError(RuntimeError):
+    """The subtitle could not be downloaded or read."""
 
 
 class App:
@@ -84,7 +93,8 @@ class App:
     def subtitles(self, kind: str, video_id: str, extra_path: str) -> list[dict]:
         extra = dict(urllib.parse.parse_qsl(extra_path))
         # Stremio asks twice, the second time with the size added. Both must give the same key.
-        video_key = _hash(video_id, extra.get("filename") or extra.get("videoSize", ""))
+        # With neither, another file of the same episode looks the same, so then the key holds for some minutes only.
+        video_key = _hash(video_id, extra.get("filename") or extra.get("videoSize") or f"unknown {time.time() // 300}")
         self.video(video_key, video_id, extra)
         found = []
         if self.own_files.is_dir():
@@ -103,18 +113,18 @@ class App:
                     log.warning("%s did not answer: %s", addon["name"], type(e).__name__)
         out, seen, keys, count = [], set(), [], Counter()
         for source, s in found:
-            language = s.get("lang", "")
+            language = str(s.get("lang") or "")
             if s["url"] in seen or count[language] >= PER_LANGUAGE:
                 continue
             seen.add(s["url"])
             count[language] += 1
             key = _hash(video_key, s["url"])
             job = {"url": s["url"], "video_key": video_key, "video_id": video_id, "extra": extra,
-                   "lang": s.get("lang", ""), "source": source}
+                   "lang": language, "source": source}
             (self.cache / f"{key}.json").write_text(json.dumps(job), "utf-8")
             out.append({"id": f"subsync-{key}", "url": f"http://127.0.0.1:{self.port}/sub/{key}.srt",
-                        "lang": s.get("lang", "")})
-            keys.append((key, s.get("lang", "")))
+                        "lang": language})
+            keys.append((key, language))
         self._sync_ahead(keys)
         log.info("%s: %d subtitles from %d addons", video_id, len(out), len(addons))
         return out
@@ -156,14 +166,14 @@ class App:
             job = json.loads((self.cache / f"{key}.json").read_text("utf-8"))
             result = self.so_far.get(key) or Fit(False, 0.0)
             log.warning("%s: sync still runs, for now Stremio gets: %s", job["video_id"], result.describe())
-            return to_srt(apply(parse(_fetch(job["url"])), result))
+            return to_srt(apply(_read(_fetch(job["url"])), result))
 
     def _sync(self, key: str, job: dict) -> bytes:
         started = time.monotonic()
         raw = _fetch(job["url"])
         entry = {"when": time.strftime("%Y-%m-%d %H:%M"), "video": job["video_id"], "file": job["extra"].get("filename", ""),
                  "lang": job["lang"], "source": job["source"]}
-        cues = parse(raw)
+        cues = _read(raw)
         try:
             video = self.video(job["video_key"], job["video_id"], job["extra"]).result()
             if video is None:
@@ -182,7 +192,9 @@ class App:
             # An ffmpeg command line holds the private stream link, so only the type of such an error is kept.
             entry.update(ok=False, result=str(e) if isinstance(e, (LookupError, RuntimeError)) else f"{type(e).__name__}, original kept")
         entry["seconds"] = round(time.monotonic() - started, 1)
-        log.info("%s %s from %s: %s in %.1f s", entry["video"], entry["lang"], entry["source"], entry["result"], entry["seconds"])
+        # The log can be shared, so it does not name the user's own files.
+        name = "own file" if job["url"].startswith("file:") else f"{job['lang']} from {job['source']}"
+        log.info("%s %s: %s in %.1f s", entry["video"], name, entry["result"], entry["seconds"])
         self.history = [entry, *self.history][:50]
         return body
 
@@ -209,8 +221,18 @@ def _hash(*parts: str) -> str:
 
 def _fetch(url: str) -> bytes:
     request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(request, timeout=20) as r:
-        return r.read(20_000_000)
+    try:
+        with urllib.request.urlopen(request, timeout=20) as r:
+            return r.read(MAX_BYTES + 1)
+    except (OSError, http.client.HTTPException) as e:
+        raise FetchError(f"the subtitle could not be downloaded: {type(e).__name__}") from e
+
+
+def _read(data: bytes) -> list[Cue]:
+    try:
+        return parse(data)
+    except Exception as e:
+        raise FetchError(f"the subtitle could not be read: {type(e).__name__}") from e
 
 
 def handler(app: App):
@@ -221,10 +243,11 @@ def handler(app: App):
             self.send_response(status)
             self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(body)))
-            # The app is a web page, so it needs this permission for the addon protocol. The status page tells what was
-            # watched, so other web pages must not read that one.
-            if self.path.startswith(("/manifest.json", "/subtitles/", "/sub/")):
-                self.send_header("Access-Control-Allow-Origin", "*")
+            # The app is a web page, so it needs this permission for the addon protocol. No other web page gets it.
+            origin = self.headers.get("Origin", "")
+            self.send_header("Vary", "Origin")
+            if STREMIO_PAGE.fullmatch(origin) and self.path.startswith(("/manifest.json", "/subtitles/", "/sub/")):
+                self.send_header("Access-Control-Allow-Origin", origin)
                 self.send_header("Access-Control-Allow-Headers", "*")
                 self.send_header("Access-Control-Allow-Private-Network", "true")
             else:
@@ -241,6 +264,12 @@ def handler(app: App):
             host = (self.headers.get("Host") or "").rsplit(":", 1)[0]
             if host not in ("127.0.0.1", "localhost"):
                 return self._send(b"local use only", "text/plain", 403)
+            origin = self.headers.get("Origin")
+            foreign = not STREMIO_PAGE.fullmatch(origin) if origin else self.headers.get("Sec-Fetch-Site") == "cross-site"
+            if foreign and self.path != "/":  # a link to the status page is fine
+                return self._send(b"only for Stremio", "text/plain", 403)
+            if len(self.path) > MAX_PATH:
+                return self._send(b"too long", "text/plain", 414)
             path = self.path.split("?")[0]
             try:
                 if path == "/":
@@ -259,9 +288,14 @@ def handler(app: App):
                         return self._send(body, "application/x-subrip; charset=utf-8")
                 self._send(b"not found", "text/plain", 404)
             except (ConnectionError, TimeoutError):
-                pass
-            except Exception:
-                log.exception("request failed")
+                pass  # Stremio closed the connection
+            except FetchError as e:
+                log.warning("%s", e)
+                self._send(b"the subtitle is not available", "text/plain", 502)
+            except Exception as e:
+                # Only the place in the code: a full traceback has folder names, and the log can be shared.
+                at = traceback.extract_tb(e.__traceback__)[-1]
+                log.error("request failed: %s at %s:%s", type(e).__name__, Path(at.filename).name, at.lineno)
                 self._send(b"error", "text/plain", 500)
 
         do_HEAD = do_GET

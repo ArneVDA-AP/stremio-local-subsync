@@ -10,6 +10,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 
 HEAD = 1 << 20
+LATEST = 86400  # seconds; a later time is a fault in the file
 MOST = 40_000_000  # an index larger than this is not worth the wait
 SEGMENT, SEEK_HEAD, INFO, TRACKS, CUES, CLUSTER = 0x18538067, 0x114D9B74, 0x1549A966, 0x1654AE6B, 0x1C53BB6B, 0x1F43B675
 SUBTITLE = 0x11
@@ -164,7 +165,7 @@ def _events(b: bytes, tracks: dict[int, Track], unit: float) -> None:
             elif k == 0xB7 and time is not None:
                 e = {q: _uint(b[j:j + m]) for q, j, m in _children(b, i, i + n)}
                 track = tracks.get(e.get(0xF7, 0))
-                if track:
+                if track and time < LATEST:
                     track.events.append((time, e[0xB2] * unit if 0xB2 in e else None))
     for t in tracks.values():
         t.events.sort(key=lambda x: x[0])

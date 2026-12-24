@@ -119,19 +119,6 @@ def test_list_has_three_per_language_and_no_doubles(tmp_path, monkeypatch):
     assert len({s["url"] for s in listed}) == 6
 
 
-def test_other_web_pages_can_use_the_addon_but_not_the_status_page(tmp_path):
-    web = server.Server(("127.0.0.1", 0), server.handler(server.App(tmp_path, 1)))
-    threading.Thread(target=web.serve_forever, daemon=True).start()
-    try:
-        allowed = {}
-        for path in ("/", "/?/sub/", "/manifest.json"):
-            with urllib.request.urlopen(f"http://127.0.0.1:{web.server_port}{path}", timeout=5) as r:
-                allowed[path] = r.headers.get("Access-Control-Allow-Origin")
-        assert allowed == {"/": None, "/?/sub/": None, "/manifest.json": "*"}
-    finally:
-        web.shutdown()
-
-
 def test_subsync_does_not_ask_itself(monkeypatch, tmp_path):
     def addon(name, url):
         return {"transportUrl": url, "manifest": {"id": name, "name": name, "resources": ["subtitles"]}}

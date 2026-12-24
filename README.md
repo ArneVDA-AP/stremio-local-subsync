@@ -11,7 +11,7 @@ subtitles and does not provide any video.
 ## Requirements
 
 - Windows 10 or 11, 64-bit
-- the Stremio desktop app (its own ffmpeg is used)
+- the Stremio desktop app (SubSync uses its ffmpeg, unless you have ffmpeg on the PATH or from WinGet)
 - about 200 MB of disk space
 
 ## Install
@@ -65,7 +65,7 @@ This is a small test set, and SubSync has been used on very few PCs.
 
 ## Privacy
 
-SubSync only listens on `127.0.0.1`. It reads two records in Stremio's local storage: the last streams, and your profile
+SubSync only listens on `127.0.0.1`, and it refuses requests from web pages other than Stremio's. It reads two records in Stremio's local storage: the last streams, and your profile
 for the installed addons and the subtitle language. It never writes there. It contacts your subtitle addons, the
 subtitle links that they give, and the source of the video.
 

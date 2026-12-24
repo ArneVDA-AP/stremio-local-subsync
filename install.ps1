@@ -4,6 +4,8 @@ $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $python = Join-Path $root '.venv\Scripts\pythonw.exe'
 if (-not (Test-Path $python)) { throw "Run 'uv sync' in $root first." }
+$version = [regex]::Match((Get-Content (Join-Path $root 'pyproject.toml') -Raw), '(?m)^version = "(.+?)"').Groups[1].Value
+& (Join-Path $root 'stop.ps1') -Folder $root
 $link = Join-Path $Startup 'SubSync.lnk'
 $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($link)
 $shortcut.TargetPath = $python
@@ -13,6 +15,8 @@ $shortcut.Save()
 Start-Process $link
 for ($i = 0; $i -lt 20; $i++) {
     Start-Sleep -Milliseconds 500
-    try { $answer = Invoke-RestMethod "http://127.0.0.1:$Port/manifest.json" -TimeoutSec 2; Write-Host "SubSync $($answer.version) runs: http://127.0.0.1:$Port"; exit 0 } catch { }
+    try { $answer = Invoke-RestMethod "http://127.0.0.1:$Port/manifest.json" -TimeoutSec 2 } catch { continue }
+    if ($answer.version -eq $version) { Write-Host "SubSync $version runs: http://127.0.0.1:$Port"; exit 0 }
+    throw "Another program or an older SubSync ($($answer.version)) uses port $Port. Restart Windows, then try again."
 }
 throw "SubSync did not start. See $root\data\subsync.log"

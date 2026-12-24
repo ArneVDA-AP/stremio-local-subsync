@@ -5,7 +5,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parent.parent
 CMD = '@echo off\r\npowershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0{}" %*\r\npause\r\n'
 files = {f"subsync/{p.name}": p.read_bytes() for p in (root / "subsync").glob("*.py")}
-for name in ("pyproject.toml", "uv.lock", "install.ps1", "uninstall.ps1", "README.md", "LICENSE"):
+for name in ("pyproject.toml", "uv.lock", "install.ps1", "uninstall.ps1", "stop.ps1", "README.md", "LICENSE"):
     files[name] = (root / name).read_bytes()
 for name in ("setup.ps1", "START HERE.txt"):
     text = (root / "package" / name).read_text("utf-8")

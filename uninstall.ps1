@@ -1,7 +1,11 @@
 # Stops SubSync and removes its Startup shortcut. Remove the addon itself in Stremio, under Addons.
-$link = Join-Path ([Environment]::GetFolderPath('Startup')) 'SubSync.lnk'
-if (Test-Path $link) { Remove-Item $link }
-Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" |
-    Where-Object { $_.CommandLine -like '*subsync.server*' } |
-    ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
-Write-Host 'SubSync is stopped and will not start again.'
+param([string]$Startup = [Environment]::GetFolderPath('Startup'))  # another value is for tests
+$ErrorActionPreference = 'Stop'
+$link = Join-Path $Startup 'SubSync.lnk'
+$folder = $PSScriptRoot
+if (Test-Path $link) {
+    $folder = (New-Object -ComObject WScript.Shell).CreateShortcut($link).WorkingDirectory
+    Remove-Item $link
+}
+& (Join-Path $PSScriptRoot 'stop.ps1') -Folder $folder
+Write-Host "SubSync is stopped and will not start again. You can delete the folder $folder"

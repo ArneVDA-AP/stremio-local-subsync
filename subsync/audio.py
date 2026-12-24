@@ -134,6 +134,8 @@ class SpeechMap:
         pcm = np.frombuffer(run.stdout[:len(run.stdout) // 2 * 2], np.int16).astype(np.float32) / 32768
         if len(pcm) < 10 * RATE:
             self.errors.append(f"window at {start:.0f} s gave no sound")
+            with self._lock:
+                self._tried.discard(start)  # perhaps the network was away for a moment
             return
         window = Window(start, detector()(pcm))
         with self._lock:

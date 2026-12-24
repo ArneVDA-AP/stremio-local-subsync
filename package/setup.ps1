@@ -8,15 +8,20 @@ $root = $PSScriptRoot
 if ($root -match '[\[\]]') { throw "Rename or move this folder: its path must not have [ or ] in it. $root" }
 $link = Join-Path $Startup 'SubSync.lnk'
 $old = if (Test-Path $link) { (New-Object -ComObject WScript.Shell).CreateShortcut($link).WorkingDirectory }
+function Get-Version($folder) { [version][regex]::Match((Get-Content (Join-Path $folder 'pyproject.toml') -Raw), '(?m)^version = "(.+?)"').Groups[1].Value }
 if ($old -and (Test-Path (Join-Path $old 'subsync\server.py'))) {
-    # Stop the old version, because it holds files and the port. /T also stops the Python that it started.
-    Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" |
-        Where-Object { $_.CommandLine -like '*subsync.server*' -and "$($_.ExecutablePath)".StartsWith("$old\.venv\", 'OrdinalIgnoreCase') } |
-        ForEach-Object { cmd /c "taskkill /PID $($_.ProcessId) /T /F >nul 2>&1" }
-    if ($old.TrimEnd('\') -ne $root.TrimEnd('\')) {
+    $elsewhere = $old.TrimEnd('\') -ne $root.TrimEnd('\')
+    if ($elsewhere -and (Test-Path (Join-Path $old '.git'))) {
+        throw "SubSync runs from a source folder, $old. Update that one with git, or run its uninstall.ps1 first."
+    }
+    if ($elsewhere -and (Get-Version $old) -gt (Get-Version $root)) {
+        throw "The installed SubSync in $old is newer ($(Get-Version $old)) than this one ($(Get-Version $root))."
+    }
+    & (Join-Path $root 'stop.ps1') -Folder $old  # the old version holds files and the port
+    if ($elsewhere) {
         Write-Host "Update the SubSync in $old"
-        foreach ($item in 'subsync', 'install.ps1', 'uninstall.ps1', 'setup.ps1', 'setup.cmd', 'uninstall.cmd', 'pyproject.toml',
-                 'uv.lock', 'README.md', 'LICENSE', 'START HERE.txt') { Copy-Item (Join-Path $root $item) $old -Recurse -Force }
+        foreach ($item in 'subsync', 'install.ps1', 'uninstall.ps1', 'stop.ps1', 'setup.ps1', 'setup.cmd', 'uninstall.cmd',
+                 'pyproject.toml', 'uv.lock', 'README.md', 'LICENSE', 'START HERE.txt') { Copy-Item (Join-Path $root $item) $old -Recurse -Force }
         $root = $old
     }
 }

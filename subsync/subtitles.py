@@ -10,8 +10,11 @@ from dataclasses import dataclass
 import pysubs2
 from charset_normalizer import from_bytes
 
+# Limits against broken or hostile files. A long film has about 200 KB of subtitle.
+MAX_BYTES = 5_000_000
+MAX_LINE = 3000
 EXTENSIONS = (".srt", ".vtt", ".ass", ".ssa", ".sub", ".txt")
-_NOT_SPEECH = re.compile(r"\[[^\]]*\]|\([^)]*\)|\{[^}]*\}|<[^>]*>|^\s*[A-Z][A-Z .'-]+:", re.M)
+_NOT_SPEECH = re.compile(r"\[[^\[\]]*\]|\([^()]*\)|\{[^{}]*\}|<[^<>]*>|^[ \t]*[A-Z][A-Z .'-]+:", re.M)
 _CREDITS = re.compile(r"opensubtitles|subscene|addic7ed|www\.|https?:|\.(com|org|net)\b|sync(ed|hronized)? (and|by|&)", re.I)
 
 
@@ -29,16 +32,24 @@ class Cue:
         return bool(re.search(r"\w", _NOT_SPEECH.sub("", self.text)))
 
 
+def _limited(f) -> bytes:
+    data = f.read(MAX_BYTES + 1)
+    if len(data) > MAX_BYTES:
+        raise ValueError("the subtitle file is too large")
+    return data
+
+
 def _unpack(data: bytes) -> bytes:
     if data[:2] == b"\x1f\x8b":
-        return gzip.decompress(data)
+        return _limited(gzip.GzipFile(fileobj=io.BytesIO(data)))
     if data[:4] == b"PK\x03\x04":
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             names = [n for n in z.namelist() if n.lower().endswith(EXTENSIONS)]
             if not names:
                 raise ValueError("the zip holds no subtitle file")
-            return z.read(names[0])
-    return data
+            with z.open(names[0]) as f:
+                return _limited(f)
+    return _limited(io.BytesIO(data))
 
 
 def decode(data: bytes) -> str:
@@ -55,6 +66,7 @@ def decode(data: bytes) -> str:
 
 def parse(data: bytes, fps: float | None = None) -> list[Cue]:
     text = decode(data).replace("\r\n", "\n").replace("\r", "\n")
+    text = "\n".join(line[:MAX_LINE] for line in text.split("\n"))
     try:
         subs = pysubs2.SSAFile.from_string(text)
     except pysubs2.exceptions.UnknownFPSError:
@@ -63,6 +75,7 @@ def parse(data: bytes, fps: float | None = None) -> list[Cue]:
     for e in subs:
         if e.is_comment or e.is_drawing:
             continue
+        e.text = e.text[:MAX_LINE]
         body = e.plaintext.strip() if subs.format in ("ass", "ssa") else pysubs2_to_srt(e.text)
         if body and e.end > e.start >= 0:
             cues.append(Cue(e.start / 1000, e.end / 1000, body))
@@ -76,7 +89,7 @@ def pysubs2_to_srt(text: str) -> str:
     """Keep italics, bold and underline as SRT tags. Drop other override tags."""
     text = re.sub(r"\{\\([ibu])1\}", r"<\1>", text)
     text = re.sub(r"\{\\([ibu])0\}", r"</\1>", text)
-    text = re.sub(r"\{\\[^}]*\}", "", text)
+    text = re.sub(r"\{\\[^{}]*\}", "", text)
     text = text.replace(r"\N", "\n").replace(r"\n", "\n").replace(r"\h", " ")
     return re.sub(r"\n\s*\n+", "\n", text).strip()
 
